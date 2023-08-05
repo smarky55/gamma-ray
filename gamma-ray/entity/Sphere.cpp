@@ -2,7 +2,8 @@
 
 using namespace gamma;
 
-Sphere::Sphere(const Point3& centre, double radius) : m_centre(centre), m_radius(radius) {
+Sphere::Sphere(const Point3& centre, double radius, const std::shared_ptr<Material>& material)
+    : m_centre(centre), m_radius(radius), m_material(material) {
 }
 
 std::optional<Hit> Sphere::hit(const Ray& ray, double minT, double maxT) const {
@@ -27,5 +28,5 @@ std::optional<Hit> Sphere::hit(const Ray& ray, double minT, double maxT) const {
 
   const Point3 hitPoint = ray.at(root);
   const Vec3 outwardNormal = (hitPoint - m_centre) / m_radius;
-  return Hit{ray, root, outwardNormal};
+  return Hit{ray, root, outwardNormal, m_material};
 }

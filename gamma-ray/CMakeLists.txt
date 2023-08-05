@@ -7,6 +7,12 @@ set(gamma-ray_sources
   entity/EntityCollection.h
   entity/Sphere.cpp
   entity/Sphere.h
+  material/DiffuseMaterial.cpp
+  material/DiffuseMaterial.h
+  material/Material.cpp
+  material/Material.h
+  material/MetalMaterial.cpp
+  material/MetalMaterial.h
   ray/Hit.cpp
   ray/Hit.h
   ray/Ray.cpp

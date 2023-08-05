@@ -13,6 +13,10 @@
 #include <string>
 #include <vector>
 
+#include "material/DiffuseMaterial.h"
+#include "material/Material.h"
+#include "material/MetalMaterial.h"
+
 using namespace gamma;
 
 void writeImage(
@@ -42,8 +46,10 @@ Colour rayColour(const Ray& ray, const EntityCollection& world, int depth) {
   }
 
   if (const auto hitResult = world.hit(ray, 0.001, std::numeric_limits<double>::infinity())) {
-    const Point3 bounceDir = hitResult->normal + Util::randomUnitVector();
-    return 0.5 * rayColour(Ray(hitResult->point, bounceDir), world, depth-1);
+    if (const auto scatter = hitResult->material->scatter(ray, *hitResult)) {
+      return scatter->attenuation * rayColour(scatter->ray, world, depth - 1);
+    }
+    return {0, 0, 0};
   }
   const Colour dir = ray.direction();
   const auto t = 0.5 * (dir.y + 1.0);
@@ -67,9 +73,16 @@ int main(int argc, char* argv[]) {
   constexpr Vec3 vertical(0, viewportHeight, 0);
   constexpr Vec3 topLeftCorner = origin - horizontal / 2. + vertical / 2. - Vec3(0, 0, focalLength);
 
+  auto ground = std::make_shared<DiffuseMaterial>(Colour(0.8, 0.8, 0.0));
+  auto center = std::make_shared<DiffuseMaterial>(Colour(0.7, 0.3, 0.3));
+  auto left = std::make_shared<MetalMaterial>(Colour(0.8, 0.8, 0.8), 0.3);
+  auto right = std::make_shared<MetalMaterial>(Colour(0.8, 0.6, 0.2), 1.0);
+
   EntityCollection world{
-      std::make_shared<Sphere>(Point3(0, 0, -1), 0.5),
-      std::make_shared<Sphere>(Point3(0, -100.5, -1), 100)};
+      std::make_shared<Sphere>(Point3(0, -100.5, -1), 100, ground),
+      std::make_shared<Sphere>(Point3(0, 0, -1), 0.5, center),
+      std::make_shared<Sphere>(Point3(-1.0, 0, -1), 0.5, left),
+      std::make_shared<Sphere>(Point3(1.0, 0, -1), 0.5, right)};
 
   Camera camera;
 
