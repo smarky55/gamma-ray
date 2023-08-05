@@ -6,9 +6,9 @@
 namespace gamma {
 class Camera {
  public:
-  Camera();
+  Camera(Point3 lookFrom, Point3 lookTo, Vec3 up, double vFoV, double aspectRatio);
 
-  [[nodiscard]] Ray getRay(double u, double v) const;
+  [[nodiscard]] Ray getRay(double s, double t) const;
 
  private:
   Point3 m_origin;

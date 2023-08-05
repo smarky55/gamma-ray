@@ -2,20 +2,26 @@
 
 #include <Vec.h>
 
+#include <numbers>
+
 using namespace gamma;
 
-Camera::Camera() {
-  constexpr double aspectRatio = 16.0 / 9.0;
-  constexpr double viewportHeight = 2.0;
-  constexpr double viewportWidth = viewportHeight * aspectRatio;
-  constexpr double focalLength = 1.0;
+Camera::Camera(Point3 lookFrom, Point3 lookTo, Vec3 up, double vFoV, double aspectRatio) {
+  const double theta = (std::numbers::pi * vFoV) / 180;
+  const double h = std::tan(theta / 2);
+  const double viewportHeight = 2.0 * h;
+  const double viewportWidth = viewportHeight * aspectRatio;
 
-  m_origin = Point3(0);
-  m_horizontal = {viewportWidth, 0, 0};
-  m_vertical = {0, viewportHeight, 0};
-  m_bottomLeftCorner = m_origin - m_horizontal / 2. - m_vertical / 2. - Vec3(0, 0, focalLength);
+  Vec3 w = glm::normalize(lookFrom - lookTo);
+  Vec3 u = glm::normalize(glm::cross(up, w));
+  Vec3 v = glm::cross(w, u);
+
+  m_origin = lookFrom;
+  m_horizontal = viewportWidth * u;
+  m_vertical = viewportHeight * v;
+  m_bottomLeftCorner = m_origin - m_horizontal / 2. - m_vertical / 2. - w;
 }
 
-Ray Camera::getRay(double u, double v) const {
-  return {m_origin, m_bottomLeftCorner + u * m_horizontal + v * m_vertical - m_origin};
+Ray Camera::getRay(double s, double t) const {
+  return {m_origin, m_bottomLeftCorner + s * m_horizontal + t * m_vertical - m_origin};
 }

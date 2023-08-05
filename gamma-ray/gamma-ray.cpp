@@ -77,7 +77,7 @@ int main(int argc, char* argv[]) {
   auto ground = std::make_shared<DiffuseMaterial>(Colour(0.8, 0.8, 0.0));
   auto center = std::make_shared<DiffuseMaterial>(Colour(0.7, 0.3, 0.3));
   auto left = std::make_shared<DielectricMaterial>(1.5);
-  auto right = std::make_shared<MetalMaterial>(Colour(0.8, 0.6, 0.2), 1.0);
+  auto right = std::make_shared<MetalMaterial>(Colour(0.8, 0.6, 0.2), 0.0);
 
   EntityCollection world{
       std::make_shared<Sphere>(Point3(0, -100.5, -1), 100, ground),
@@ -85,7 +85,7 @@ int main(int argc, char* argv[]) {
       std::make_shared<Sphere>(Point3(-1.0, 0, -1), 0.5, left),
       std::make_shared<Sphere>(Point3(1.0, 0, -1), 0.5, right)};
 
-  Camera camera;
+  Camera camera(Point3(-2,2,1), Point3(0,0,-1), Vec3(0,1,0), 20, aspectRatio);
 
   if (argc < 2) {
     return -1;
