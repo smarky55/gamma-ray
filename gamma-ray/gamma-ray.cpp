@@ -13,6 +13,7 @@
 #include <string>
 #include <vector>
 
+#include "material/DielectricMaterial.h"
 #include "material/DiffuseMaterial.h"
 #include "material/Material.h"
 #include "material/MetalMaterial.h"
@@ -75,7 +76,7 @@ int main(int argc, char* argv[]) {
 
   auto ground = std::make_shared<DiffuseMaterial>(Colour(0.8, 0.8, 0.0));
   auto center = std::make_shared<DiffuseMaterial>(Colour(0.7, 0.3, 0.3));
-  auto left = std::make_shared<MetalMaterial>(Colour(0.8, 0.8, 0.8), 0.3);
+  auto left = std::make_shared<DielectricMaterial>(1.5);
   auto right = std::make_shared<MetalMaterial>(Colour(0.8, 0.6, 0.2), 1.0);
 
   EntityCollection world{
