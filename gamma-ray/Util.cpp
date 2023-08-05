@@ -1,0 +1,29 @@
+#include "Util.h"
+
+
+#include <random>
+#include <glm/gtx/norm.inl>
+
+using namespace gamma;
+
+double Util::randomDouble(double min, double max) {
+  static std::uniform_real_distribution distribution(min, max);
+  static std::mt19937 generator;
+  return distribution(generator);
+}
+
+Vec3 Util::randomVec3(double min, double max) {
+  return {randomDouble(min, max), randomDouble(min, max), randomDouble(min, max)};
+}
+
+Vec3 Util::randomInUnitSphere() {
+  while (true) {
+    const Vec3 p = randomVec3(-1, 1);
+    if (length2(p) >= 1) continue;
+    return p;
+  }
+}
+
+Vec3 Util::randomUnitVector() {
+  return glm::normalize(randomInUnitSphere());
+}

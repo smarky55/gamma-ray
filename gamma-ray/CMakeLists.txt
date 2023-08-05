@@ -1,0 +1,31 @@
+﻿
+set(gamma-ray_sources
+  gamma-ray.cpp
+  entity/Entity.cpp
+  entity/Entity.h
+  entity/EntityCollection.cpp
+  entity/EntityCollection.h
+  entity/Sphere.cpp
+  entity/Sphere.h
+  ray/Hit.cpp
+  ray/Hit.h
+  ray/Ray.cpp
+  ray/Ray.h
+  scene/Camera.cpp
+  scene/Camera.h
+  Util.cpp
+  Util.h
+  Vec.h
+)
+
+# Add source to this project's executable.
+add_executable (gamma-ray ${gamma-ray_sources})
+target_include_directories(gamma-ray PUBLIC "${CMAKE_SOURCE_DIR}/gamma-ray")
+
+target_link_libraries(gamma-ray glm)
+
+target_include_directories(gamma-ray PRIVATE
+${STB_PATH}
+)
+
+# TODO: Add tests and install targets if needed.
