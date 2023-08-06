@@ -57,41 +57,62 @@ Colour rayColour(const Ray& ray, const EntityCollection& world, int depth) {
   return (1.0 - t) * Colour(1.0, 1.0, 1.0) + t * Colour(0.5, 0.7, 1.0);
 }
 
+EntityCollection randomScene() {
+  EntityCollection world;
+
+  auto ground = std::make_shared<DiffuseMaterial>(Colour(0.5));
+  world.push_back(std::make_shared<Sphere>(Point3(0, -1000, 0), 1000, ground));
+
+  for (int a = -11; a < 11; ++a) {
+    for (int b = -11; b < 11; ++b) {
+      const double chooseMat = Util::randomDouble();
+      Point3 centre{a + 0.9 * Util::randomDouble(), 0.2, b + 0.9 * Util::randomDouble()};
+      if (glm::distance(centre, Point3(4, 0.2, 0)) > 0.9) {
+        std::shared_ptr<Material> material;
+        if (chooseMat < 0.8) {
+          Colour albedo = Util::randomVec3() * Util::randomVec3();
+          material = std::make_shared<DiffuseMaterial>(albedo);
+        } else if (chooseMat < 0.95) {
+          Colour albedo = Util::randomVec3(0.5, 1);
+          double roughness = Util::randomDouble(0, 0.5);
+          material = std::make_shared<MetalMaterial>(albedo, roughness);
+        } else {
+          material = std::make_shared<DielectricMaterial>(1.5);
+        }
+        world.push_back(std::make_shared<Sphere>(centre, 0.2, material));
+      }
+    }
+  }
+
+  auto material1 = std::make_shared<DielectricMaterial>(1.5);
+  world.push_back(std::make_shared<Sphere>(Point3{0, 1, 0}, 1, material1));
+
+  auto material2 = std::make_shared<DiffuseMaterial>(Colour(0.4, 0.2, 0.1));
+  world.push_back(std::make_shared<Sphere>(Point3(-4, 1, 0), 1.0, material2));
+
+  auto material3 = std::make_shared<MetalMaterial>(Colour(0.7, 0.6, 0.5), 0.0);
+  world.push_back(std::make_shared<Sphere>(Point3(4, 1, 0), 1.0, material3));
+
+  return world;
+}
+
 int main(int argc, char* argv[]) {
-  constexpr double aspectRatio = 16.0 / 9.0;
-  constexpr size_t image_width = 400;
+  constexpr double aspectRatio = 3.0 / 2.0;
+  constexpr size_t image_width = 1200;
   constexpr auto image_height = static_cast<size_t>(image_width / aspectRatio);
 
-  constexpr size_t samplesPerPixel = 100;
+  constexpr size_t samplesPerPixel = 500;
   constexpr int sampleDepth = 50;
 
-  constexpr double viewportHeight = 2.0;
-  constexpr double viewportWidth = viewportHeight * aspectRatio;
-  constexpr double focalLength = 1.0;
-
-  constexpr Point3 origin(0.0);
-  constexpr Vec3 horizontal(viewportWidth, 0, 0);
-  constexpr Vec3 vertical(0, viewportHeight, 0);
-  constexpr Vec3 topLeftCorner = origin - horizontal / 2. + vertical / 2. - Vec3(0, 0, focalLength);
-
-  auto ground = std::make_shared<DiffuseMaterial>(Colour(0.8, 0.8, 0.0));
-  auto center = std::make_shared<DiffuseMaterial>(Colour(0.7, 0.3, 0.3));
-  auto left = std::make_shared<DielectricMaterial>(1.5);
-  auto right = std::make_shared<MetalMaterial>(Colour(0.8, 0.6, 0.2), 0.0);
-
-  EntityCollection world{
-      std::make_shared<Sphere>(Point3(0, -100.5, -1), 100, ground),
-      std::make_shared<Sphere>(Point3(0, 0, -1), 0.5, center),
-      std::make_shared<Sphere>(Point3(-1.0, 0, -1), 0.5, left),
-      std::make_shared<Sphere>(Point3(1.0, 0, -1), 0.5, right)};
-
-  constexpr Point3 lookFrom{3, 3, 2};
-  constexpr Point3 lookAt{0, 0, -1};
+  constexpr Point3 lookFrom{13, 2, 3};
+  constexpr Point3 lookAt{0, 0, 0};
   constexpr Vec3 vUp{0, 1, 0};
-  constexpr double aperture = 2.0;
-  const double focusDistance = glm::distance(lookFrom, lookAt);
+  constexpr double aperture = 0.1;
+  const double focusDistance = 10.0;
 
   Camera camera(lookFrom, lookAt, vUp, 20, aspectRatio, aperture, focusDistance);
+
+  EntityCollection world = randomScene();
 
   if (argc < 2) {
     return -1;
