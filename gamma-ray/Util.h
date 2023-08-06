@@ -11,6 +11,8 @@ public:
 
   static Vec3 randomInUnitSphere();
 
+  static Vec3 randomInUnitDisk();
+
   static Vec3 randomUnitVector();
 };
 }

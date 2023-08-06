@@ -85,7 +85,13 @@ int main(int argc, char* argv[]) {
       std::make_shared<Sphere>(Point3(-1.0, 0, -1), 0.5, left),
       std::make_shared<Sphere>(Point3(1.0, 0, -1), 0.5, right)};
 
-  Camera camera(Point3(-2,2,1), Point3(0,0,-1), Vec3(0,1,0), 20, aspectRatio);
+  constexpr Point3 lookFrom{3, 3, 2};
+  constexpr Point3 lookAt{0, 0, -1};
+  constexpr Vec3 vUp{0, 1, 0};
+  constexpr double aperture = 2.0;
+  const double focusDistance = glm::distance(lookFrom, lookAt);
+
+  Camera camera(lookFrom, lookAt, vUp, 20, aspectRatio, aperture, focusDistance);
 
   if (argc < 2) {
     return -1;
