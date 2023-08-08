@@ -17,10 +17,12 @@ class EntityCollection : public Entity {
 
   [[nodiscard]] size_t size() const;
 
-  [[nodiscard]] std::optional<Hit> hit(const Ray& ray, double minT, double maxT) const override;
+  [[nodiscard]] std::optional<Hit> hit(const Ray& ray, const Interval& tInterval) const override;
+  [[nodiscard]] AABB boundingBox() const override;
 
-private:
+ private:
   std::vector<std::shared_ptr<Entity>> m_entities;
+  AABB m_boundingBox;
 };
 
 }  // namespace gamma

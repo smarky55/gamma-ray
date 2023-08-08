@@ -15,8 +15,12 @@ set(gamma-ray_sources
   material/Material.h
   material/MetalMaterial.cpp
   material/MetalMaterial.h
+  ray/AABB.cpp
+  ray/AABB.h
   ray/Hit.cpp
   ray/Hit.h
+  ray/Interval.cpp
+  ray/Interval.h
   ray/Ray.cpp
   ray/Ray.h
   scene/Camera.cpp

@@ -1,4 +1,4 @@
-#include <Util.h>
+﻿#include <Util.h>
 #include <entity/EntityCollection.h>
 #include <entity/Sphere.h>
 #include <material/DielectricMaterial.h>
@@ -55,7 +55,8 @@ Colour rayColour(const Ray& ray, const EntityCollection& world, int depth) {
     return Colour(0);
   }
 
-  if (const auto hitResult = world.hit(ray, 0.001, std::numeric_limits<double>::infinity())) {
+  if (const auto hitResult =
+          world.hit(ray, Interval(0.001, std::numeric_limits<double>::infinity()))) {
     if (const auto scatter = hitResult->material->scatter(ray, *hitResult)) {
       return scatter->attenuation * rayColour(scatter->ray, world, depth - 1);
     }
