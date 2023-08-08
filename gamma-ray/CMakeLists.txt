@@ -1,4 +1,4 @@
-﻿
+
 set(gamma-ray_sources
   gamma-ray.cpp
   entity/Entity.cpp
@@ -21,6 +21,8 @@ set(gamma-ray_sources
   ray/Ray.h
   scene/Camera.cpp
   scene/Camera.h
+  ThreadPool.cpp
+  ThreadPool.h
   Util.cpp
   Util.h
   Vec.h
