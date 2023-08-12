@@ -1,4 +1,5 @@
-#include <Util.h>
+﻿#include <Util.h>
+#include <entity/BVHEntityCollection.h>
 #include <entity/EntityCollection.h>
 #include <entity/Sphere.h>
 #include <material/DielectricMaterial.h>
@@ -50,7 +51,7 @@ void writeImage(const std::string& fileName, const Image& image) {
   stbi_write_png(fileName.c_str(), image.width, image.height, 3, imageData.data(), image.width * 3);
 }
 
-Colour rayColour(const Ray& ray, const EntityCollection& world, int depth) {
+Colour rayColour(const Ray& ray, const Entity& world, int depth) {
   if (depth == 0) {
     return Colour(0);
   }
@@ -67,8 +68,8 @@ Colour rayColour(const Ray& ray, const EntityCollection& world, int depth) {
   return (1.0 - t) * Colour(1.0, 1.0, 1.0) + t * Colour(0.5, 0.7, 1.0);
 }
 
-EntityCollection randomScene() {
-  EntityCollection world;
+auto randomScene() {
+  std::vector<std::shared_ptr<Entity>> world;
 
   auto ground = std::make_shared<DiffuseMaterial>(Colour(0.5));
   world.push_back(std::make_shared<Sphere>(Point3(0, -1000, 0), 1000, ground));
@@ -103,10 +104,10 @@ EntityCollection randomScene() {
   auto material3 = std::make_shared<MetalMaterial>(Colour(0.7, 0.6, 0.5), 0.0);
   world.push_back(std::make_shared<Sphere>(Point3(4, 1, 0), 1.0, material3));
 
-  return world;
+  return BVHEntityCollection{world.begin(), world.end()};
 }
 
-void renderLine(const EntityCollection& world, const Camera& camera, Image* image, size_t line) {
+void renderLine(const Entity& world, const Camera& camera, Image* image, size_t line) {
   for (size_t i = 0; i < image->width; ++i) {
     for (int s = 0; s < image->samples; ++s) {
       const auto u = (static_cast<double>(i) + Util::randomDouble()) / (image->width - 1);
@@ -136,7 +137,7 @@ int main(int argc, char* argv[]) {
 
   Camera camera(lookFrom, lookAt, vUp, 20, aspectRatio, aperture, focusDistance);
 
-  EntityCollection world = randomScene();
+  auto world = randomScene();
 
   if (argc < 2) {
     return -1;
