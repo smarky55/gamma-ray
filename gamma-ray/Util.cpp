@@ -11,6 +11,10 @@ double Util::randomDouble(double min, double max) {
   return distribution(generator);
 }
 
+int Util::randomInt(int min, int max) {
+  return static_cast<int>(randomDouble(min, max + 0.99999));
+}
+
 Vec3 Util::randomVec3(double min, double max) {
   return {randomDouble(min, max), randomDouble(min, max), randomDouble(min, max)};
 }

@@ -10,6 +10,7 @@ class EntityCollection : public Entity {
  public:
   EntityCollection() = default;
   EntityCollection(std::initializer_list<std::shared_ptr<Entity>> iList);
+  EntityCollection(std::random_access_iterator auto begin, std::random_access_iterator auto end);
 
   void clear();
 
@@ -25,4 +26,11 @@ class EntityCollection : public Entity {
   AABB m_boundingBox;
 };
 
+EntityCollection::EntityCollection(
+    std::random_access_iterator auto begin, std::random_access_iterator auto end)
+    : m_entities(begin, end) {
+  for (const auto& entity : m_entities) {
+    m_boundingBox = AABB(m_boundingBox, entity->boundingBox());
+  }
+}
 }  // namespace gamma

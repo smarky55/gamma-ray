@@ -1,10 +1,12 @@
-
+﻿
 set(gamma-ray_sources
   gamma-ray.cpp
   entity/Entity.cpp
   entity/Entity.h
   entity/EntityCollection.cpp
   entity/EntityCollection.h
+  entity/BVHEntityCollection.cpp
+  entity/BVHEntityCollection.h
   entity/Sphere.cpp
   entity/Sphere.h
   material/DielectricMaterial.cpp
