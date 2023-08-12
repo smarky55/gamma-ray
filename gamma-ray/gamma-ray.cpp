@@ -1,4 +1,4 @@
-﻿#include <Util.h>
+#include <Util.h>
 #include <entity/EntityCollection.h>
 #include <entity/Sphere.h>
 #include <material/DielectricMaterial.h>
@@ -123,10 +123,10 @@ void renderLine(const EntityCollection& world, const Camera& camera, Image* imag
 
 int main(int argc, char* argv[]) {
   constexpr double aspectRatio = 3.0 / 2.0;
-  constexpr size_t image_width = 1200;
+  constexpr size_t image_width = 600;
   constexpr auto image_height = static_cast<size_t>(image_width / aspectRatio);
 
-  constexpr size_t samplesPerPixel = 500;
+  constexpr size_t samplesPerPixel = 100;
 
   constexpr Point3 lookFrom{13, 2, 3};
   constexpr Point3 lookAt{0, 0, 0};
@@ -152,23 +152,29 @@ int main(int argc, char* argv[]) {
     pool.enqueue(renderLine, world, camera, &image, j);
   }
 
-  std::string dots = "";
+  std::chrono::time_point start = std::chrono::system_clock::now();
   while (scanLinesLeft > 0) {
     using namespace std::chrono_literals;
-    std::cout << "\rScanlines left: " << scanLinesLeft << dots << "    ";
-
-    if (dots.size() == 3) {
-      dots = "";
-    } else {
-      dots += ".";
-    }
 
     std::this_thread::sleep_for(1000ms);
+
+    std::chrono::time_point now = std::chrono::system_clock::now();
+    double progress = 1 - static_cast<double>(scanLinesLeft) / image_height;
+    auto duration = now - start;
+    auto remaining = (duration / progress) - duration;
+
+    std::cout << "\rProgress: " << progress * 100 << "%"
+              << " Duration: " << std::chrono::duration_cast<std::chrono::seconds>(duration)
+              << " Remaining: " << std::chrono::duration_cast<std::chrono::seconds>(remaining)
+              << "                ";
   }
+  std::chrono::time_point end = std::chrono::system_clock::now();
+
+  std::cout << "\nRender time: " << std::chrono::hh_mm_ss(end - start) << std::endl;
 
   writeImage(filename, image);
 
-  std::cout << "\nDone!\n";
+  std::cout << "Done!" << std::endl;
 
   return 0;
 }
